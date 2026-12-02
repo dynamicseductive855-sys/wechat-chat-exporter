@@ -1,0 +1,19 @@
+# WeChat AI Exporter · 运行依赖（Python 3.11+，本机实测 3.13）
+# 安装：py -m pip install -r requirements.txt
+
+# --- 桌面端 / 本地 API ---
+fastapi>=0.110,<1.0
+uvicorn>=0.27,<1.0
+pydantic>=2.6,<3.0
+python-multipart>=0.0.9          # 文件上传表单
+pywebview>=5.0                   # 原生桌面窗口（缺它会自动降级为 --web-only）
+httpx>=0.27                      # 推送 AI 客服时复用
+
+# --- 导出格式 ---
+openpyxl>=3.1                    # Excel 导出与附件清单
+
+# --- 系统集成 ---
+psutil>=5.9                      # 查找微信进程
+
+# --- 测试 ---
+pytest>=8.0

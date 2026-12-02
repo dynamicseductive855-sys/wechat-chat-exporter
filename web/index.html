@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WeChat AI Exporter · 微信聊天与文件专属导出台</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">微</span>
+        <div class="brand-text">
+          <strong>微信 AI 导出</strong>
+          <small>本地运行 · 数据不出机</small>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav-item is-active" data-view="source">
+          <span class="nav-dot"></span><span>1. 数据源与解密</span>
+        </button>
+        <button class="nav-item" data-view="sessions">
+          <span class="nav-dot"></span><span>2. 会话筛选与预览</span>
+        </button>
+        <button class="nav-item" data-view="export">
+          <span class="nav-dot"></span><span>3. 导出与归档</span>
+        </button>
+        <button class="nav-item" data-view="aics">
+          <span class="nav-dot"></span><span>4. AI 客服与游标</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="health" id="healthBox">
+          <span class="dot" id="healthDot"></span>
+          <span id="healthText">正在连接本地服务…</span>
+        </div>
+        <button class="ghost" id="btnRefreshAll">刷新全部状态</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">数据源与解密</h1>
+          <p class="sub" id="viewSub">按「① 选账号目录 → ② 获取密钥 → ③ 增量解密」三步完成准备。</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill" id="nativePill">原生库检查中…</span>
+          <button class="btn btn-primary" id="btnDiscover">一键探测环境</button>
+        </div>
+      </header>
+
+      <!-- 1. 数据源与解密 -->
+      <section class="view is-active" data-view="source">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <h2>第 1 步 · 本机微信账号目录</h2>
+              <span class="badge" id="accountCount">0 个</span>
+            </div>
+            <div class="list" id="accountList">
+              <p class="empty">正在探测本机微信 4.x 数据目录…</p>
+            </div>
+            <div class="hint" id="discoverHint">点击上方账号即可自动填入第 3 步的源目录与默认输出目录。</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>第 2 步 · 获取或填写数据库密钥</h2>
+              <span class="badge" id="keyBadge">未配置</span>
+            </div>
+            <p class="muted" id="keyGuide">自动提取顺序：先退出已登录的电脑微信 → 点下方「一键提取密钥」→ 再重新登录微信，登录瞬间自动捕获并保存。</p>
+            <div class="row">
+              <button class="btn btn-primary" id="btnExtractKey">一键提取密钥</button>
+            </div>
+            <div class="progress-wrap" id="keyProgressWrap" hidden>
+              <div class="progress"><div class="progress-bar" id="keyProgressBar"></div></div>
+              <span class="progress-text" id="keyProgressText">等待开始…</span>
+            </div>
+            <label class="field" style="margin-top:12px;">
+              <span>或手动粘贴 64 位十六进制密钥</span>
+              <div class="row">
+                <input id="manualDbKey" class="grow" type="password" placeholder="粘贴 64 位密钥（已保存时留空即可）" />
+                <button class="btn" id="btnSaveKey">保存密钥</button>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>第 3 步 · 增量解密数据库</h2>
+            <span class="badge" id="decryptBadge">未运行</span>
+          </div>
+          <div class="grid two">
+            <label class="field">
+              <span>微信数据目录（源 · 严格只读）</span>
+              <div class="row">
+                <input id="decryptSource" class="grow" type="text" placeholder="自动探测或点右侧选择 xwechat_files 账号目录" />
+                <button class="btn" id="btnPickSource" type="button">浏览</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>解密输出目录（自动落在安全导出根内）</span>
+              <div class="row">
+                <input id="decryptOutput" class="grow" type="text" placeholder="自动填入本项目的 exports/decrypted 目录" />
+                <button class="btn" id="btnPickOutput" type="button">浏览</button>
+              </div>
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="btnDecryptRun">开始增量解密</button>
+            <button class="btn" id="btnGoSessions" hidden>前往查看会话 →</button>
+            <span class="muted" id="decryptHint">只读源库、原子写新文件，绝不改动你的微信原始数据。</span>
+          </div>
+          <div class="progress-wrap" id="decryptProgressWrap" hidden>
+            <div class="progress"><div class="progress-bar" id="decryptProgressBar"></div></div>
+            <span class="progress-text" id="decryptProgressText">等待开始…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 会话筛选与预览 -->
+      <section class="view" data-view="sessions">
+        <div class="card">
+          <div class="card-head">
+            <h2>会话列表（勾选用于导出或推送）</h2>
+            <span class="badge" id="sessionCount">0 个</span>
+          </div>
+          <div class="row wrap">
+            <input id="sessionSearch" class="grow" type="text" placeholder="搜索昵称 / 备注 / 微信号" />
+            <select id="sessionKind">
+              <option value="all">全部</option>
+              <option value="dm">私聊</option>
+              <option value="group">群聊</option>
+            </select>
+            <button class="btn btn-primary" id="btnLoadSessions">刷新会话</button>
+            <button class="btn" id="btnSelectAllSessions" type="button">全选</button>
+            <button class="btn" id="btnClearSessions" type="button">清空勾选</button>
+          </div>
+          <div class="split">
+            <div class="list session-list" id="sessionList">
+              <p class="empty">还没有加载会话。请先在第 1 页完成解密，再点「刷新会话」。</p>
+            </div>
+            <div class="preview" id="previewPane">
+              <p class="empty">左侧点选一个会话即可预览聊天记录、AI 话术对与附件。</p>
+            </div>
+          </div>
+          <div class="tabs" id="previewTabs" hidden>
+            <button class="tab is-active" data-tab="messages">消息</button>
+            <button class="tab" data-tab="pairs">话术对</button>
+            <button class="tab" data-tab="attachments">附件</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 导出与归档 -->
+      <section class="view" data-view="export">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>导出格式与选项</h2></div>
+            <div class="chips" id="formatChips">
+              <label class="chip"><input type="checkbox" value="ai_cs_json" checked /><span>AI 客服 JSON</span></label>
+              <label class="chip"><input type="checkbox" value="style_jsonl" checked /><span>话术对 JSONL</span></label>
+              <label class="chip"><input type="checkbox" value="persona_md" checked /><span>语气风格指南 MD</span></label>
+              <label class="chip"><input type="checkbox" value="markdown" /><span>Markdown</span></label>
+              <label class="chip"><input type="checkbox" value="csv" /><span>CSV 表格</span></label>
+              <label class="chip"><input type="checkbox" value="excel" /><span>Excel</span></label>
+              <label class="chip"><input type="checkbox" value="attachments" checked /><span>聊天附件归档</span></label>
+            </div>
+            <label class="field">
+              <span>导出目录（须在允许的导出根内）</span>
+              <div class="row">
+                <input id="exportDir" class="grow" type="text" placeholder="自动填入本项目的 exports 目录" />
+                <button class="btn" id="btnPickExportDir" type="button">浏览</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>附件归档模板</span>
+              <input id="exportTemplate" type="text" value="{session}/{category}/{YYYY-MM}/{YYYYMMDD}_{sender}_{filename}" />
+            </label>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="optIncremental" checked /><span>增量导出</span></label>
+              <label class="switch"><input type="checkbox" id="optMaskPii" /><span>PII 脱敏</span></label>
+              <label class="switch"><input type="checkbox" id="optDedup" checked /><span>附件去重</span></label>
+              <label class="switch"><input type="checkbox" id="optPush" /><span>导出后直推 AI 客服</span></label>
+            </div>
+            <button class="btn btn-primary" id="btnStartExport">开始导出</button>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>任务进度</h2>
+              <span class="badge" id="exportBadge">空闲</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress"><div class="progress-bar" id="exportProgressBar"></div></div>
+              <span class="progress-text" id="exportProgressText">还没有任务。</span>
+            </div>
+            <div class="kv" id="exportSummary"></div>
+            <div class="row">
+              <button class="btn" id="btnCancelExport" disabled>取消任务</button>
+              <button class="btn" id="btnOpenExportDir">打开导出目录</button>
+            </div>
+            <div class="log" id="exportLog"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. AI 客服与游标 -->
+      <section class="view" data-view="aics">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>AI 客服直推（wechat-ai-cs）</h2><span class="badge" id="aicsBadge">未测试</span></div>
+            <label class="field"><span>服务地址（仅 loopback 或 HTTPS）</span><input id="aicsBase" type="text" placeholder="http://127.0.0.1:8000" /></label>
+            <div class="grid two">
+              <label class="field"><span>账号 ID</span><input id="aicsAccount" type="text" placeholder="可选，留空用默认账号" /></label>
+              <label class="field"><span>管理员密码</span><input id="aicsPassword" type="password" placeholder="默认 admin123（留空沿用已保存值）" /></label>
+            </div>
+            <div class="row">
+              <button class="btn" id="btnAicsSave" type="button">保存配置</button>
+              <button class="btn" id="btnAicsTest" type="button">测试连接</button>
+              <button class="btn btn-primary" id="btnAicsPush" type="button">推送选中会话</button>
+            </div>
+            <p class="muted" id="aicsHint">先填写 wechat-ai-cs 地址与管理员密码（默认 admin123）并点「保存配置」或「测试连接」，即可用于第 3 页“导出后直推”或此处手动推送。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>导出游标与历史</h2><button class="ghost" id="btnClearCursors">清空游标</button></div>
+            <div class="list" id="historyList"><p class="empty">还没有导出历史。</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# Local runtime state & secrets (NEVER commit!)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.env
+.env.*
+
+# Decrypted WeChat databases & exported user chat archives (NEVER commit!)
+exports/
+decrypted/
+
+# Third-party native binaries (place locally in native_bin/ before running)
+native_bin/*.dll
+native_bin/*.exe
+
+# Debug / temporary scripts & artifacts
+_debug_scripts/
+tmp/
+*.tmp
+*.part
+*.log
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
